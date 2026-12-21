@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mi Rutina"><link rel="manifest" href="manifest.webmanifest"><title>Mi Rutina — Seguimiento mensual</title>
+<style>
+:root{--bg:#f4f6fa;--panel:#fff;--text:#172033;--muted:#687386;--line:#e5e9f0;--accent:#5267d8;--yes:#168653;--yesbg:#e2f5eb;--no:#c23d4b;--nobg:#fde8ea;--empty:#eef1f5;--shadow:0 8px 28px #1b294014}
+[data-theme=dark]{--bg:#10141d;--panel:#191f2b;--text:#edf1f8;--muted:#9aa6b8;--line:#2b3443;--accent:#91a0ff;--yes:#62d49a;--yesbg:#173b2c;--no:#ff8992;--nobg:#48242a;--empty:#252d3a;--shadow:0 8px 28px #0004}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px max(18px,calc((100% - 1280px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:24px;margin:0}h2{font-size:17px;margin:0 0 14px}.sub{color:var(--muted);font-size:13px;margin-top:3px}
+main{max-width:1280px;margin:auto;padding:0 18px 40px}.toolbar,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.toolbar{padding:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+button,input,select{font:inherit}button,.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:9px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:white;border-color:var(--accent)}button.danger{color:var(--no)}
+input,select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px;min-width:0}
+.month{font-weight:700;font-size:17px;min-width:160px;text-align:center}.spacer{flex:1}
+.panel{padding:16px;margin-bottom:16px}.table-wrap{overflow:auto;max-height:62vh;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:separate;border-spacing:0;min-width:max-content;width:100%}th,td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:7px;text-align:center;background:var(--panel)}
+th{position:sticky;top:0;z-index:2;font-size:12px;color:var(--muted);background:var(--panel)}
+th:first-child,td:first-child{position:sticky;left:0;z-index:3;text-align:left;min-width:220px;max-width:270px}
+th:first-child{z-index:4}td:first-child{font-weight:600}
+th.day,td.day{min-width:42px;width:42px}
+.cell{width:30px;height:30px;padding:0;border:0;border-radius:8px;font-weight:800;background:var(--empty);color:var(--muted)}
+.cell.yes{background:var(--yesbg);color:var(--yes)}.cell.no{background:var(--nobg);color:var(--no)}
+.actions{display:flex;gap:5px}.actions button{padding:4px 7px;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.stat{padding:13px;border:1px solid var(--line);border-radius:12px}.stat strong{display:block;font-size:23px}.stat span{font-size:12px;color:var(--muted)}
+.progress{height:9px;background:var(--empty);border-radius:20px;overflow:hidden;margin-top:10px}.progress>i{display:block;height:100%;width:0;background:var(--yes);border-radius:20px}
+.activity-stats{display:grid;gap:9px}.activity-line{display:grid;grid-template-columns:minmax(130px,1fr) 2fr 48px;gap:10px;align-items:center;font-size:13px}
+.activity-line .progress{margin:0}.muted{color:var(--muted);font-size:13px}.empty{text-align:center;padding:28px;color:var(--muted)}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);width:min(420px,calc(100% - 28px));box-shadow:var(--shadow)}
+dialog::backdrop{background:#0008}.formrow{display:grid;gap:6px;margin:12px 0}.formrow label{font-size:13px;color:var(--muted)}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:8px}
+@media(max-width:600px){header{padding:17px}h1{font-size:21px}.toolbar{gap:7px}.month{min-width:120px}.panel{padding:11px}th:first-child,td:first-child{min-width:175px}.activity-line{grid-template-columns:1fr 1fr 42px}}
+</style></head>
+<body>
+<header><div><h1>Mi rutina</h1><div class="sub">Registro diario de hábitos y actividades</div></div><button id="themeBtn">Cambiar tema</button></header>
+<main>
+<section class="toolbar">
+<button id="prev">←</button><div class="month" id="monthLabel"></div><button id="next">→</button>
+<input type="month" id="monthPicker" aria-label="Seleccionar mes">
+<span class="spacer"></span><button id="periodBtn">Período personalizado</button><button id="addBtn" class="primary">＋ Actividad</button>
+</section>
+<section class="panel">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px"><div><h2>Registro mensual</h2><div class="muted">Pulsa una celda para alternar: sin registrar → cumplido → no cumplido.</div></div><div class="muted" id="periodLabel"></div></div>
+<div class="table-wrap"><table id="habitTable"></table></div>
+<div id="emptyState" class="empty" hidden>No hay actividades todavía. Agrega la primera con «＋ Actividad».</div>
+</section>
+<section class="panel"><h2>Estadísticas del período</h2><div class="stats" id="stats"></div><div style="margin-top:18px"><h2>Por actividad</h2><div id="activityStats" class="activity-stats"></div></div></section>
+<section class="toolbar"><button id="exportBtn">Exportar respaldo</button><label class="btn" for="importFile">Importar respaldo</label><input id="importFile" type="file" accept="application/json" hidden><span class="spacer"></span><button id="clearMonth" class="danger">Borrar registros de este período</button></section>
+<footer>Los datos se guardan automáticamente en este navegador. Exporta respaldos periódicamente para evitar pérdidas.</footer>
+</main>
+<dialog id="activityDialog"><form method="dialog" id="activityForm"><h2 id="activityTitle">Nueva actividad</h2><div class="formrow"><label for="activityName">Nombre de la actividad</label><input id="activityName" maxlength="100" required placeholder="Ej. Estudiar matemáticas"></div><div class="dialog-actions"><button value="cancel">Cancelar</button><button class="primary" id="saveActivity" value="save">Guardar</button></div></form></dialog>
+<dialog id="periodDialog"><form method="dialog" id="periodForm"><h2>Período personalizado</h2><div class="formrow"><label for="startDate">Fecha de inicio</label><input type="date" id="startDate" required></div><div class="formrow"><label for="endDate">Fecha de finalización</label><input type="date" id="endDate" required></div><div class="dialog-actions"><button value="cancel">Cancelar</button><button class="primary" id="savePeriod" value="save">Aplicar período</button></div></form></dialog>
+<script>
+(()=>{
+const $=s=>document.querySelector(s), today=new Date();
+const key='routineTracker_v1';
+let data=load(), view={year:today.getFullYear(),month:today.getMonth(),start:null,end:null}, editing=null;
+function load(){try{return JSON.parse(localStorage.getItem(key))||{activities:[],records:{},theme:'light'}}catch{return{activities:[],records:{},theme:'light'}}}
+function save(){localStorage.setItem(key,JSON.stringify(data))}
+function pad(n){return String(n).padStart(2,'0')}
+function dateKey(y,m,d){return `${y}-${pad(m+1)}-${pad(d)}`}
+function dates(){if(view.start&&view.end){let a=new Date(view.start+'T12:00:00'),b=new Date(view.end+'T12:00:00'),out=[];for(let x=new Date(a);x<=b;x.setDate(x.getDate()+1))out.push({y:x.getFullYear(),m:x.getMonth(),d:x.getDate(),key:`${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`});return out}
+let count=new Date(view.year,view.month+1,0).getDate();return Array.from({length:count},(_,i)=>({y:view.year,m:view.month,d:i+1,key:dateKey(view.year,view.month,i+1)}))}
+function render(){
+let ds=dates(),table=$('#habitTable');$('#monthLabel').textContent=view.start?`${view.start} — ${view.end}`:new Intl.DateTimeFormat('es',{month:'long',year:'numeric'}).format(new Date(view.year,view.month,1));
+$('#monthPicker').value=`${view.year}-${pad(view.month+1)}`;$('#periodLabel').textContent=`${ds.length} días`;
+let head='<thead><tr><th>Actividad</th>'+ds.map(x=>`<th class="day">${x.d}<br>${['D','L','M','X','J','V','S'][new Date(x.y,x.m,x.d).getDay()]}</th>`).join('')+'<th>Orden</th></tr></thead>';
+let body='<tbody>'+data.activities.map((a,i)=>`<tr><td><div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><span>${esc(a.name)}</span><span class="actions"><button data-edit="${a.id}" title="Editar">✎</button><button data-del="${a.id}" title="Eliminar" class="danger">×</button></span></div></td>${ds.map(x=>{let s=data.records[x.key]?.[a.id]??0;return `<td class="day"><button class="cell ${s===1?'yes':s===2?'no':''}" data-cell="${x.key}|${a.id}" title="${s===1?'Cumplido':s===2?'No cumplido':'Sin registrar'}">${s===1?'✓':s===2?'✕':'·'}</button></td>`}).join('')}<td><span class="actions"><button data-up="${a.id}" ${i===0?'disabled':''}>↑</button><button data-down="${a.id}" ${i===data.activities.length-1?'disabled':''}>↓</button></span></td></tr>`).join('')+'</tbody>';
+table.innerHTML=head+body;$('#emptyState').hidden=data.activities.length>0;renderStats(ds);
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderStats(ds){
+let vals=[];ds.forEach(x=>data.activities.forEach(a=>{let s=data.records[x.key]?.[a.id]||0;if(s)vals.push(s)}));
+let yes=vals.filter(x=>x===1).length,no=vals.filter(x=>x===2).length,total=yes+no,pct=total?Math.round(yes/total*100):0;
+let perDay=ds.map(x=>{let v=data.activities.map(a=>data.records[x.key]?.[a.id]||0).filter(s=>s!==0);return{key:x.key,p:v.length?Math.round(v.filter(s=>s===1).length/v.length*100):null}});
+let best=perDay.filter(x=>x.p!==null).sort((a,b)=>b.p-a.p)[0],worst=perDay.filter(x=>x.p!==null).sort((a,b)=>a.p-b.p)[0];
+$('#stats').innerHTML=`<div class="stat"><span>Cumplimiento general</span><strong>${pct}%</strong><div class="progress"><i style="width:${pct}%"></i></div></div><div class="stat"><span>Registros cumplidos</span><strong>${yes}</strong></div><div class="stat"><span>Registros no cumplidos</span><strong>${no}</strong></div><div class="stat"><span>Día de mayor cumplimiento</span><strong style="font-size:16px">${best?best.key+' · '+best.p+'%':'—'}</strong></div><div class="stat"><span>Día de menor cumplimiento</span><strong style="font-size:16px">${worst?worst.key+' · '+worst.p+'%':'—'}</strong></div>`;
+$('#activityStats').innerHTML=data.activities.length?data.activities.map(a=>{let v=ds.map(x=>data.records[x.key]?.[a.id]||0).filter(s=>s!==0),p=v.length?Math.round(v.filter(s=>s===1).length/v.length*100):0;return `<div class="activity-line"><span>${esc(a.name)}</span><div class="progress"><i style="width:${p}%"></i></div><b>${v.length?p+'%':'—'}</b></div>`}).join(''):'<div class="muted">Agrega actividades para ver estadísticas.</div>';
+}
+function id(){return crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random())}
+$('#addBtn').onclick=()=>openActivity();
+function openActivity(a){editing=a?.id||null;$('#activityTitle').textContent=a?'Editar actividad':'Nueva actividad';$('#activityName').value=a?.name||'';$('#activityDialog').showModal();$('#activityName').focus()}
+$('#activityForm').onsubmit=e=>{e.preventDefault();let name=$('#activityName').value.trim();if(!name)return;if(editing){data.activities.find(a=>a.id===editing).name=name}else data.activities.push({id:id(),name});save();$('#activityDialog').close();render()};
+$('#periodBtn').onclick=()=>{$('#startDate').value=view.start||`${view.year}-${pad(view.month+1)}-01`;$('#endDate').value=view.end||`${view.year}-${pad(view.month+1)}-${pad(new Date(view.year,view.month+1,0).getDate())}`;$('#periodDialog').showModal()};
+$('#periodForm').onsubmit=e=>{e.preventDefault();let a=$('#startDate').value,b=$('#endDate').value;if(!a||!b||a>b){alert('La fecha final debe ser igual o posterior a la inicial.');return}view.start=a;view.end=b;$('#periodDialog').close();render()};
+$('#prev').onclick=()=>move(-1);$('#next').onclick=()=>move(1);
+function move(n){view.start=view.end=null;let d=new Date(view.year,view.month+n,1);view.year=d.getFullYear();view.month=d.getMonth();render()}
+$('#monthPicker').onchange=e=>{let [y,m]=e.target.value.split('-').map(Number);view.year=y;view.month=m-1;view.start=view.end=null;render()};
+$('#habitTable').onclick=e=>{let b=e.target.closest('button');if(!b)return;
+if(b.dataset.cell){let [k,a]=b.dataset.cell.split('|'),r=data.records[k]||(data.records[k]={});r[a]=((r[a]||0)+1)%3;if(!Object.values(r).some(Boolean))delete data.records[k];save();render()}
+if(b.dataset.edit)openActivity(data.activities.find(a=>a.id===b.dataset.edit));
+if(b.dataset.del){let a=data.activities.find(a=>a.id===b.dataset.del);if(confirm(`¿Eliminar "${a.name}" y todos sus registros?`)){data.activities=data.activities.filter(x=>x.id!==a.id);Object.keys(data.records).forEach(k=>{delete data.records[k][a.id];if(!Object.keys(data.records[k]).length)delete data.records[k]});save();render()}}
+if(b.dataset.up||b.dataset.down){let i=data.activities.findIndex(a=>a.id===(b.dataset.up||b.dataset.down)),j=i+(b.dataset.up?-1:1);[data.activities[i],data.activities[j]]=[data.activities[j],data.activities[i]];save();render()}
+};
+$('#themeBtn').onclick=()=>{data.theme=data.theme==='dark'?'light':'dark';save();applyTheme()};
+function applyTheme(){document.documentElement.dataset.theme=data.theme||'light'}applyTheme();
+$('#clearMonth').onclick=()=>{if(!confirm('¿Borrar todos los registros del período visible? Esta acción no se puede deshacer.'))return;dates().forEach(x=>delete data.records[x.key]);save();render()};
+$('#exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='respaldo-rutina.json';a.click();URL.revokeObjectURL(u)};
+$('#importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.activities)||!d.records||typeof d.records!=='object')throw Error();if(confirm('La importación reemplazará los datos actuales. ¿Continuar?')){data=d;save();applyTheme();render()}}catch{alert('El archivo no tiene un respaldo válido.')}e.target.value=''};
+render();
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+})();
+</script></body></html>
